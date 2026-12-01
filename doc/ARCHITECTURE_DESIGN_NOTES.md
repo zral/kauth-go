@@ -415,8 +415,8 @@ Sentral beslutningslogg for arkitektur- og designvalg i kauth-go. Hver ADN er en
 
 ## ADN 23 — E-post som multipart/alternative med knapp, 7-bit og encodet avsender (2026-12-01)
 
-**Status:** Foreslått (2026-12-01)
-→ Analyse: [doc/features/022_AN_EPOST_KNAPP.md](features/022_AN_EPOST_KNAPP.md)
+**Status:** Implementert (2026-12-02)
+→ Analyse: [doc/features/022_AN_EPOST_KNAPP.md](features/022_AN_EPOST_KNAPP.md) · Plan: [doc/features/022_PL_EPOST_KNAPP.md](features/022_PL_EPOST_KNAPP.md)
 
 **Beslutning:**
 1. Alle e-poster fra kauth sendes som `multipart/alternative`: ren tekst først (uendret innhold), HTML sist med en `<a href>`-knapp og lenken som synlig tekst under. Begge deler quoted-printable.
@@ -426,4 +426,4 @@ Sentral beslutningslogg for arkitektur- og designvalg i kauth-go. Hver ADN er en
 
 **Begrunnelse:** En lenke som bare er tekst er avhengig av at e-postklienten gjør den trykkbar. En ekte `<a href>` er ikke det. Ren tekst-delen beholdes for klienter uten HTML.
 
-**Konsekvens:** Brevo må ikke omskrive lenker (click-tracking), ellers går magic-linken via tredjepart.
+**Konsekvens:** Brevo skriver om `<a href>` til sitt sporingsdomene (`sendibt3.com`), og det kan ikke skrus av per melding eller selv i kontoen. Godtatt 2026-12-02: Brevo ser allerede hele mailen, et klikk via sporingsdomenet gir bare GET mot bekreftelsessiden (tokenet brukes opp ved POST), og den synlige lenken under knappen går direkte til kauth. Sporing per kontakt beholdes bevisst.

@@ -18,6 +18,7 @@ Sist gjennomgått: 2026-10-19
 | 4 | 011 Stabil identitet og 012 Admin-identitet (Fase 2) | ✔ 011 i prod 2026-10-15 (tag `011`). ✔ 012 i prod 2026-10-15 (tag `012`): frakobling, e-postendring, e-postepoke, admin-binding, recovery | ADN 13, ADN 14 |
 | 5 | ~~019 Logg inn med GitHub~~ | ✔ I prod 2026-10-17 (tag `019`). Egen OAuth-flyt (`/github-login`, `/github-callback`) med PKCE, identitet = numerisk GitHub-ID, e-post bare når primær og verifisert, aldri admin. Av for alle tjenester til OAuth App og hemmelighet er satt opp (README «Setting up GitHub») | ADN 21 |
 | 6 | ~~Språklenkene på `/login` gjentar ukjent `error`-tekst~~ | ✔ I prod 2026-10-19 (tag `021`), sammen med slug-ID, validert `callback_url`, første oppføring på `/dispatch` nivå 2–5, SMTP-mock bare med http og trimmet base-URL. Gjelder også `/magic-login`, bekreftelsessiden og invitasjonen. Opprinnelig: | Eval 2026-10-18: scenario 019/30 (S9.12) feiler. Lenkene for språkvalg tar med hele query-strengen, så `?error=<fritekst>` havner escapet i HTML-en. Ikke injeksjon, men bryter regelen om lukket mengde feilkoder. Trolig fra 020 F1 (ny innloggingsside) | 019/30, ADN 21 |
+| 7 | ~~022 E-post med klikkbar knapp (PR #9)~~ | ✔ I prod 2026-12-02 (tag `022`). Multipart med knapp og synlig lenke, `From` via `net/mail` (lukker CRLF-injeksjon via `email_from_name`), foldede hoder, 7-bit. Brevo skriver om knappelenken (sporing godtatt) | ADN 23 |
 
 ## DSF-modenhet (vurdert 2026-10-18)
 
