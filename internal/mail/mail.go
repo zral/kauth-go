@@ -11,6 +11,7 @@ import (
 	"mime/quotedprintable"
 	"net"
 	"net/http"
+	"net/mail"
 	"net/smtp"
 	"net/textproto"
 	"strings"
@@ -129,11 +130,12 @@ func buildLinkInviteBody(t i18n.Strings, linkURL, providerName string) string {
 // blir det bare avsnitt.
 func buildHTMLBody(text, linkURL, buttonLabel, fallbackText string) string {
 	var sb strings.Builder
-	sb.WriteString(`<div style="font-family:system-ui,sans-serif;font-size:15px;line-height:1.5;color:#0f172a">`)
+	// Uten <html>-skall gir SpamAssassin HTML_MIME_NO_HTML_TAG.
+	sb.WriteString(`<!doctype html><html><body><div style="font-family:system-ui,sans-serif;font-size:15px;line-height:1.5;color:#0f172a">`)
 
 	if linkURL == "" {
 		sb.WriteString(htmlParagraphs(text))
-		sb.WriteString(`</div>`)
+		sb.WriteString(`</div></body></html>`)
 		return sb.String()
 	}
 
@@ -146,7 +148,7 @@ func buildHTMLBody(text, linkURL, buttonLabel, fallbackText string) string {
 	sb.WriteString(`<p style="font-size:13px;color:#475569">` + html.EscapeString(fallbackText) +
 		`<br><a href="` + href + `" style="color:#2563eb;word-break:break-all">` + href + `</a></p>`)
 	sb.WriteString(htmlParagraphs(after))
-	sb.WriteString(`</div>`)
+	sb.WriteString(`</div></body></html>`)
 	return sb.String()
 }
 
@@ -315,11 +317,20 @@ func buildMessage(from, fromName, to, subject, textBody, htmlBody string) string
 	_ = mw.Close()
 
 	var sb strings.Builder
-	sb.WriteString(fmt.Sprintf("From: %s <%s>\r\n", fromName, from))
+	// net/mail encoder ikke-ASCII og CR/LF i navnet, så tjenestenavnet fra
+	// admin aldri kan bli nye hoder. Encoded-words foldes som i emnet.
+	sb.WriteString("From: " + foldEncodedWords((&mail.Address{Name: fromName, Address: from}).String()) + "\r\n")
 	sb.WriteString(fmt.Sprintf("To: %s\r\n", to))
-	sb.WriteString(fmt.Sprintf("Subject: %s\r\n", mime.QEncoding.Encode("utf-8", subject)))
+	sb.WriteString("Subject: " + foldEncodedWords(mime.QEncoding.Encode("utf-8", subject)) + "\r\n")
 	sb.WriteString("MIME-Version: 1.0\r\n")
-	sb.WriteString(fmt.Sprintf("Content-Type: multipart/alternative; boundary=%q\r\n\r\n", mw.Boundary()))
+	sb.WriteString(fmt.Sprintf("Content-Type: multipart/alternative;\r\n boundary=%q\r\n\r\n", mw.Boundary()))
 	sb.WriteString(parts.String())
 	return sb.String()
+}
+
+// foldEncodedWords setter hvert encoded-word på egen linje, siden RFC 2047
+// begrenser linjer som inneholder encoded-words. Mellomrommet etter CRLF
+// gjør det til en fortsettelseslinje, aldri et nytt hode.
+func foldEncodedWords(h string) string {
+	return strings.ReplaceAll(h, "?= =?", "?=\r\n =?")
 }
