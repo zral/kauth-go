@@ -412,3 +412,18 @@ Sentral beslutningslogg for arkitektur- og designvalg i kauth-go. Hver ADN er en
 **Begrunnelse:** Alle fire er data som i dag stoles på fordi den kommer fra «riktig» sted (egen redirect, admin, env). Validering der verdien kommer inn er billigere enn å forsvare hvert sted den brukes.
 
 **Konsekvens:** Admin kan ikke lenger lagre en tjeneste med relativ eller ikke-https callback. Kommalisten er fortsatt lov.
+
+## ADN 23 — E-post som multipart/alternative med knapp, 7-bit og encodet avsender (2026-12-01)
+
+**Status:** Foreslått (2026-12-01)
+→ Analyse: [doc/features/022_AN_EPOST_KNAPP.md](features/022_AN_EPOST_KNAPP.md)
+
+**Beslutning:**
+1. Alle e-poster fra kauth sendes som `multipart/alternative`: ren tekst først (uendret innhold), HTML sist med en `<a href>`-knapp og lenken som synlig tekst under. Begge deler quoted-printable.
+2. Emnet Q-encodes, og `From` bygges med `net/mail.Address`, så meldingen er 7-bit og avsendernavnet aldri kan gi nye hoder. Lange hoder foldes (ett encoded-word per linje i emnet, boundary på egen linje), og HTML-delen har et fullt `<html><body>`-skall.
+3. Knappen har fast farge. Per-tjeneste-theming av e-post er ikke med.
+4. Bidraget (PR #9) tas inn med bidragsyterens commit; vår oppfølging er en egen commit.
+
+**Begrunnelse:** En lenke som bare er tekst er avhengig av at e-postklienten gjør den trykkbar. En ekte `<a href>` er ikke det. Ren tekst-delen beholdes for klienter uten HTML.
+
+**Konsekvens:** Brevo må ikke omskrive lenker (click-tracking), ellers går magic-linken via tredjepart.
