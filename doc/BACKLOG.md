@@ -55,6 +55,9 @@ mørk fabrikk, er under.
 | Sterkere kilde-autentisering for `CF-Connecting-IP` | Loopback-tillit betyr at lokale prosesser på boksen kan sette klient-IP. Vurder unix-socket eller delt hemmelighet fra cloudflared (007 F10) | — |
 | vinkjeller: del refresh på tvers av faner (Web Locks/single-flight, som klarsyn) | Samtidige refresh fra flere faner gir reuse, og etter 008 logger det ut begge parter (008 F2, ADN 10 pkt 5) | ROADMAP H6 |
 | Overvåk W1-utløseren: reuse med `gap_s ≤ 2`, samme IP og UA | Slår den til, revurder idempotensvindu for samtidig refresh. Ellers ingen tiltak (008, ADN 10 pkt 5) | ROADMAP H6 |
+| Theming av e-post (knappefarge og logo per tjeneste) | 022 bruker fast `#2563eb`. Krever at tjenestens farger går inn i `mail`-pakken. Ingen har bedt om det (022, PO) | ADN 23 |
+| Valider `email_from_name` i admin (maks 64 runer, ingen kontrolltegn) | Ufarlig ved sending etter 022 (encodet og foldet), men uten lengdegrense kan et svært langt navn gi en hodelinje over 998 byte og stoppe e-post for tjenesten (022 F2, security S1) | ADN 23 |
+| ASCII-tekst som ligner encoded-words i `providerName` dekodes av e-postklienten | `mime.QEncoding.Encode` lar `=?utf-8?q?x?=` i et ASCII-emne stå urørt, så mottakeren viser dekodet tekst. Bare visning, bare admin-satt navn (022 F2, code review) | ADN 23 |
 | Audit-volum fra gjentatte presentasjoner av revokerte tokens | Hver presentasjon logger `refresh_token_revoked_presented`. Vurder rate limit eller dedup (008 F3) | — |
 | Legacy token-i-URL av-bryter per tjeneste (B3) | Står i ROADMAP Fase 1, men ble ikke tatt i 008–010. Av som default for nye tjenester. Fjernes når alle klienter er på code+PKCE | ROADMAP M1, B3 |
 | CORS-allowlist per tjeneste, avvis cookie-refresh uten `Origin` | Står i ROADMAP Fase 1. I dag er allowlisten global (`KAUTH_CORS_ORIGINS`). Origin-sjekken før rotasjon finnes, men mot den globale listen | ROADMAP H7 |
